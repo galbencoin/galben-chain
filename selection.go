@@ -11,6 +11,11 @@ type Rank struct {
 	LocalOrder, EligibleOrder uint64
 }
 
+// Better reports whether a outranks b. Both Work values must be non-nil
+// and remain unchanged during the comparison. The ledger compares each
+// candidate with the active tip in galben-ledger/branch.go.
+// Siblings use LocalOrder and other pairs use EligibleOrder, so preferences
+// can be non-transitive. Do not use Better for sorting. Use Choose for a set.
 func Better(a, b Rank) bool {
 	if cmp := a.Work.Cmp(b.Work); cmp != 0 {
 		return cmp > 0
@@ -27,7 +32,11 @@ func Better(a, b Rank) bool {
 	return a.EligibleOrder < b.EligibleOrder
 }
 
-// Choose resolves sibling ties before comparing branches with different parents.
+// Choose selects one winner per parent, then compares the winners in input
+// order. Ties at either stage keep the first candidate at that stage.
+// It skips nil Work values and returns the original index or -1 if none qualify.
+// For sibling priority, also review best in galben-validation/pending.go
+// and restoreLocals in galben-ledger/pending.go.
 func Choose(ranks []Rank) int {
 	best := -1
 	groups := map[[64]byte]int{}

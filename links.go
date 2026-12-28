@@ -7,7 +7,9 @@ import (
 	"galben.org/node/internal/block"
 )
 
-// CheckLinks verifies section 8 only, starting at the configured genesis.
+// CheckLinks checks a nonempty chain against the configured genesis hash.
+// It verifies consecutive heights from zero, parent links and header hashes.
+// It does not validate block bodies or state transitions.
 func CheckLinks(blocks []*block.Block, genesis [block.HashSize]byte) error {
 	if len(blocks) == 0 {
 		return errors.New("empty chain")
