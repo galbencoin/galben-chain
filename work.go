@@ -7,6 +7,8 @@ import (
 	"galben.org/node/internal/poas/pow"
 )
 
+// BlockWork returns the expected number of hashes to reach target, with 64
+// fractional bits. Genesis has a zero target and contributes no work.
 func BlockWork(height uint64, target [pow.HashSize]byte) (*big.Int, error) {
 	n := new(big.Int).SetBytes(target[:])
 	if height == 0 && n.Sign() == 0 {

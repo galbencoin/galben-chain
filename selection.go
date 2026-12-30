@@ -17,12 +17,15 @@ type Rank struct {
 // Siblings use LocalOrder and other pairs use EligibleOrder, so preferences
 // can be non-transitive. Do not use Better for sorting. Use Choose for a set.
 func Better(a, b Rank) bool {
+	// More work wins first, regardless of height.
 	if cmp := a.Work.Cmp(b.Work); cmp != 0 {
 		return cmp > 0
 	}
 	if a.Height != b.Height {
 		return a.Height > b.Height
 	}
+	// On equal work and height, keep the active tip to avoid pointless
+	// reorgs.
 	if a.Active != b.Active {
 		return a.Active
 	}
@@ -39,6 +42,7 @@ func Better(a, b Rank) bool {
 // and restoreLocals in galben-ledger/pending.go.
 func Choose(ranks []Rank) int {
 	best := -1
+	// First pass: keep the best tip among the children of each parent.
 	groups := map[[64]byte]int{}
 	for i, r := range ranks {
 		if r.Work == nil {
@@ -49,6 +53,7 @@ func Choose(ranks []Rank) int {
 			groups[r.Parent] = i
 		}
 	}
+	// Second pass: compare the winners. Skip the tips that lost to a sibling.
 	for i, r := range ranks {
 		if r.Work == nil || groups[r.Parent] != i {
 			continue

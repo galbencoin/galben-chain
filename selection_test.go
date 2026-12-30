@@ -1,3 +1,6 @@
+// Ranking of competing tips, including ties and cycles that are not
+// transitive.
+
 package chain
 
 import (

@@ -1,3 +1,5 @@
+// Package chain links blocks, measures their work and ranks competing
+// branches.
 package chain
 
 import (

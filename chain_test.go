@@ -1,3 +1,5 @@
+// Parent links, work of one block and accumulated work.
+
 package chain
 
 import (
