@@ -1,14 +1,13 @@
 # galben-chain
 
-Provides blockchain linking, cumulative work calculation and branch selection.
+Provides cumulative work calculation and branch ranking.
 
 This repository is an internal Go module of the Galben node (`galben.org/node/internal/chain`).
 
 ## Features
 
-- Block link validation
 - Per-block and accumulated work calculation
-- Branch ranking and selection
+- Branch ranking
 
 ## Work and selection
 
@@ -25,15 +24,11 @@ Selection applies these criteria in order:
    which branches became eligible in other cases.
 
 `Better` compares two branches. It is not transitive for every input, so do
-not use it for sorting. Use `Choose` to select from a set.
+not use it for sorting.
 
 ## Node integration
 
-`CheckLinks` is a standalone structural check. The node validates blocks
-through its own pipeline and does not call this helper.
-
-`Choose` is the reference for selecting from a set of eligible tips. The
-node handles these decisions separately instead of calling `Choose` directly.
+The node selects blocks in these places:
 
 - `galben-validation/pending.go` (`best`) ranks eligible siblings by work and then arrival order.
 - `galben-ledger/pending.go` (`restoreLocals`) uses the same sibling priority when the recovery budget is limited.
@@ -53,7 +48,7 @@ a `Rank` value, so the selection rules do not depend on how blocks are stored.
 
 | Module | Relation |
 | --- | --- |
-| `galben-block`, `galben-poas-pow` | Imported for the header, hash checks and work constants |
+| `galben-poas-pow` | Imported for the hash size and work constants |
 | `galben-state` | `AccumulatedWork` for each new view |
 | `galben-storage-disk` | `BlockWork` for its index, and `Better` to order stored tips |
 | `galben-validation` | `Better` to decide which pending block to displace |
@@ -80,11 +75,9 @@ func Example() {
 
 	fmt.Println(chain.Better(tied, active))
 	fmt.Println(chain.Better(heavier, active))
-	fmt.Println(chain.Choose([]chain.Rank{active, tied, heavier}))
 	// Output:
 	// false
 	// true
-	// 2
 }
 ```
 
@@ -125,10 +118,7 @@ existing `go.work` untouched.
     trap 'rm -rf "$tmp"' EXIT
     cd "$tmp"
     unset GOWORK
-    go work init "$root/galben-chain" "$root/galben-block" "$root/galben-crypto" \
-        "$root/galben-identity" "$root/galben-monetary" "$root/galben-poas-asr" \
-        "$root/galben-poas-pos" "$root/galben-poas-pow" "$root/galben-protocol" \
-        "$root/galben-transaction"
+    go work init "$root/galben-chain" "$root/galben-monetary" "$root/galben-poas-pow"
     export GOWORK="$PWD/go.work"
     cd "$root/galben-chain"
     go test ./...

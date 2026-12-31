@@ -1,44 +1,13 @@
-// Parent links, work of one block and accumulated work.
+// Work of one block and accumulated work.
 
 package chain
 
 import (
 	"math/big"
 	"testing"
-
-	"galben.org/node/internal/block"
 )
 
-func setTestHash(t *testing.T, b *block.Block) {
-	t.Helper()
-	hash, err := b.Header.Hash()
-	if err != nil {
-		t.Fatal(err)
-	}
-	b.Hash = hash
-}
-
-func TestLinksAndWork(t *testing.T) {
-	g := &block.Block{Header: block.Header{Version: 1}}
-	setTestHash(t, g)
-	b := &block.Block{Header: block.Header{Version: 1, Height: 1, PreviousBlockHash: g.Hash}}
-	setTestHash(t, b)
-	blocks := []*block.Block{g, b}
-	if err := CheckLinks(blocks, g.Hash); err != nil {
-		t.Fatal(err)
-	}
-	if CheckLinks(blocks, b.Hash) == nil {
-		t.Fatal("wrong network")
-	}
-	b.Hash[0] ^= 1
-	if CheckLinks(blocks, g.Hash) == nil {
-		t.Fatal("tampered hash")
-	}
-	b.Header.PreviousBlockHash[0] ^= 1
-	setTestHash(t, b)
-	if CheckLinks(blocks, g.Hash) == nil {
-		t.Fatal("broken link")
-	}
+func TestAccumulatedWork(t *testing.T) {
 	zero, err := AccumulatedWork(nil, 0, [64]byte{})
 	if err != nil || zero.Sign() != 0 {
 		t.Fatal(zero, err)
@@ -63,25 +32,6 @@ func TestLinksAndWork(t *testing.T) {
 	sibling.SetInt64(0)
 	if w.Cmp(parent) != 0 || total.Cmp(want) != 0 {
 		t.Fatal("shared work between branches")
-	}
-}
-
-func TestInvalidLinks(t *testing.T) {
-	g := &block.Block{Header: block.Header{Version: 1}}
-	setTestHash(t, g)
-	b := &block.Block{Header: block.Header{Version: 1, Height: 2, PreviousBlockHash: g.Hash}}
-	setTestHash(t, b)
-	if CheckLinks(nil, g.Hash) == nil {
-		t.Fatal("empty chain")
-	}
-	if CheckLinks([]*block.Block{nil}, g.Hash) == nil {
-		t.Fatal("nil genesis")
-	}
-	if CheckLinks([]*block.Block{g, nil}, g.Hash) == nil {
-		t.Fatal("nil block")
-	}
-	if CheckLinks([]*block.Block{g, b}, g.Hash) == nil {
-		t.Fatal("skipped height")
 	}
 }
 
