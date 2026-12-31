@@ -1,4 +1,4 @@
-galben.org/node/internal/monetary v1.0.1-0.20261230134943-599fda9cf9cc h1:E72JFpeGl1y4IKxoEIAG5FnsWArDSGFbHFyXympT54M=
-galben.org/node/internal/monetary v1.0.1-0.20261230134943-599fda9cf9cc/go.mod h1:PrWB3RSZEumJzD/JnLqaYAN8OsftocjbxIWpVCURv7M=
-galben.org/node/internal/poas/pow v1.0.1-0.20261230221812-52380f3cb38a h1:dm8rjLre29u0UON/Mg63IKwg/dAowTUOBYnEbhkwK0c=
-galben.org/node/internal/poas/pow v1.0.1-0.20261230221812-52380f3cb38a/go.mod h1:qZ64GR9m1oAu/K2v1+WMhZSGtBWsO9wXB5tFNkmTz60=
+galben.org/node/internal/monetary v1.0.1-0.20261230231404-92ba7b7ca69c h1:fiMGAhPjJz31mivSzERYUGUSuKuI1bwS9korhwbtTOg=
+galben.org/node/internal/monetary v1.0.1-0.20261230231404-92ba7b7ca69c/go.mod h1:PrWB3RSZEumJzD/JnLqaYAN8OsftocjbxIWpVCURv7M=
+galben.org/node/internal/poas/pow v1.0.1-0.20261231110121-4976bda9fba9 h1:FBx/WI0E/BKOI42u4oszYt3XaWe/RG5NXtzRCg4LRJE=
+galben.org/node/internal/poas/pow v1.0.1-0.20261231110121-4976bda9fba9/go.mod h1:iJ4Y/TIxbefLW+JwBHYKBzMcHD09Tiztr7dDyT8iuCw=
